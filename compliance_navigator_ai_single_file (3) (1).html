@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Compliance Navigator AI</title>
+    <meta
+      name="description"
+      content="Compliance Navigator AI - QNX 8.0 development compliance and analysis frontend prototype."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+:root {
+  --navy: #0b1f3a;
+  --navy-strong: #081b31;
+  --blue: #2563eb;
+  --cyan: #06b6d4;
+  --white: #ffffff;
+  --background: #f4f7fb;
+  --muted: #64748b;
+  --line: #dfe7f1;
+  --success: #1d9a6c;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", "Segoe UI", sans-serif;
+  background: var(--background);
+  color: var(--navy);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  background: var(--background);
+}
+
+.sidebar {
+  width: 290px;
+  background: linear-gradient(180deg, var(--navy) 0%, var(--navy-strong) 100%);
+  color: var(--white);
+  padding: 22px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.brand-block {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 8px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: var(--white);
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+
+.brand-block h1 {
+  margin: 0;
+  font-size: 1.08rem;
+  line-height: 1.3;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.eyebrow.accent {
+  color: var(--blue);
+}
+
+.nav-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: rgba(255, 255, 255, 0.8);
+  text-align: left;
+  padding: 12px 14px;
+  transition: all 0.2s ease;
+}
+
+.nav-item:hover,
+.nav-item:focus-visible {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(6, 182, 212, 0.35);
+  outline: none;
+}
+
+.nav-item.active {
+  background: rgba(37, 99, 235, 0.25);
+  border-color: rgba(6, 182, 212, 0.45);
+  color: var(--white);
+}
+
+.nav-icon {
+  display: inline-flex;
+  width: 24px;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 14px 12px;
+}
+
+.sidebar-footer p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.7);
+  line-height: 1.5;
+}
+
+.main-panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  padding: 24px 32px 20px;
+}
+
+.topbar h2 {
+  margin: 0;
+  font-size: clamp(1.5rem, 2vw, 2.2rem);
+}
+
+.topbar-badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+main {
+  padding: 24px 32px 40px;
+}
+
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+.hero-card,
+.panel,
+.summary-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.hero-card {
+  padding: 28px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.hero-card h3 {
+  margin: 0 0 10px;
+  font-size: clamp(1.5rem, 2vw, 2rem);
+}
+
+.hero-card p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 760px;
+  line-height: 1.6;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.summary-card {
+  padding: 18px 18px 16px;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.label {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.metric {
+  font-size: 1.6rem;
+  font-weight: 800;
+  margin: 10px 0;
+  color: var(--navy);
+}
+
+.summary-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 0.9rem;
+}
+
+.large-card {
+  grid-column: span 2;
+}
+
+.status-good {
+  border-top: 4px solid var(--success);
+}
+
+.status-warning {
+  border-top: 4px solid var(--warning);
+}
+
+.status-neutral {
+  border-top: 4px solid var(--cyan);
+}
+
+.badge,
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.badge-info,
+.pill-good {
+  background: rgba(29, 154, 108, 0.12);
+  color: var(--success);
+}
+
+.badge-warning,
+.pill-warning {
+  background: rgba(217, 119, 6, 0.12);
+  color: var(--warning);
+}
+
+.badge-demo,
+.pill-neutral {
+  background: rgba(6, 182, 212, 0.12);
+  color: #0f766e;
+}
+
+.panel-grid {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.two-col {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.panel {
+  padding: 22px 22px 18px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.panel-header h3 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.activity-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 14px;
+  color: var(--muted);
+}
+
+.activity-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dot-blue {
+  background: var(--blue);
+}
+
+.dot-cyan {
+  background: var(--cyan);
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.action-btn,
+.btn,
+.suggestion-chip {
+  border: none;
+  border-radius: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.action-btn,
+.suggestion-chip {
+  background: #edf5ff;
+  color: var(--navy);
+  padding: 10px 14px;
+  font-weight: 600;
+}
+
+.action-btn:hover,
+.suggestion-chip:hover,
+.btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 16px rgba(37, 99, 235, 0.08);
+}
+
+.chart-wrap {
+  display: grid;
+  gap: 18px;
+}
+
+.bar-group {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+}
+
+.bar-label {
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.bar-track {
+  width: 100%;
+  height: 12px;
+  border-radius: 999px;
+  background: #edf3fb;
+  overflow: hidden;
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+
+.fill-good {
+  background: linear-gradient(90deg, var(--success), #2dd4bf);
+}
+
+.fill-warning {
+  background: linear-gradient(90deg, var(--warning), #fbbf24);
+}
+
+.fill-neutral {
+  background: linear-gradient(90deg, var(--cyan), var(--blue));
+}
+
+.form-panel,
+.result-panel,
+.assistant-panel,
+.report-panel,
+.about-panel {
+  margin-bottom: 24px;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+label span {
+  font-size: 0.9rem;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f9fbfe;
+  color: var(--navy);
+  padding: 12px 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: rgba(37, 99, 235, 0.75);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+  flex-wrap: wrap;
+}
+
+.form-actions.compact {
+  margin-top: 16px;
+}
+
+.btn {
+  padding: 12px 18px;
+  font-weight: 700;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--blue), var(--cyan));
+  color: var(--white);
+}
+
+.btn-secondary {
+  background: #edf4ff;
+  color: var(--navy);
+}
+
+.clear-form {
+  background: #eef2ff;
+}
+
+.file-input-wrap {
+  margin-top: 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.file-input {
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background: #fafcff;
+}
+
+.file-input small,
+small {
+  color: var(--muted);
+}
+
+.form-errors {
+  min-height: 24px;
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.error-message {
+  background: #fff1f1;
+  color: var(--danger);
+  border: 1px solid rgba(220, 38, 38, 0.15);
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+}
+
+.summary-box {
+  background: #f8fbff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.summary-box.empty {
+  color: var(--muted);
+}
+
+.summary-box strong {
+  color: var(--navy);
+}
+
+.summary-box ul {
+  margin: 10px 0 0 18px;
+  padding: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+}
+
+th,
+td {
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  font-size: 0.9rem;
+}
+
+th {
+  background: #f8fbff;
+  color: var(--navy);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.compatible {
+  color: var(--success);
+  font-weight: 700;
+}
+
+.pending {
+  color: var(--warning);
+  font-weight: 700;
+}
+
+.missing {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.checklist-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.checklist-item {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fafcff;
+  padding: 10px 14px;
+}
+
+.checklist-item label {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-weight: 600;
+}
+
+.checklist-item input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--blue);
+}
+
+.report-preview {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.report-empty {
+  color: var(--muted);
+  text-align: center;
+  padding: 30px 0;
+}
+
+.report-section {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 20px;
+}
+
+.report-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.report-section h4 {
+  margin: 0 0 12px;
+  font-size: 1.05rem;
+}
+
+.report-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.report-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eef3fb;
+}
+
+.report-row:last-child {
+  border-bottom: none;
+}
+
+.report-row span:first-child {
+  color: var(--muted);
+}
+
+.assistant-panel {
+  max-width: 1000px;
+}
+
+.suggested-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.chat-messages {
+  display: grid;
+  gap: 14px;
+  min-height: 220px;
+  max-height: 420px;
+  overflow-y: auto;
+  background: #f8fbff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.message {
+  max-width: 80%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  line-height: 1.6;
+}
+
+.message.user {
+  margin-left: auto;
+  background: var(--navy);
+  color: var(--white);
+}
+
+.message.assistant {
+  background: #eaf4ff;
+  color: var(--navy);
+}
+
+.message-label {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+  font-weight: 800;
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.chat-input-row input {
+  flex: 1;
+}
+
+.about-copy {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.about-copy ul {
+  margin-top: 14px;
+  padding-left: 20px;
+}
+
+@media (max-width: 1100px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .hero-card,
+  .topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 860px) {
+  .app-shell {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .nav-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .field-grid,
+  .two-col,
+  .quick-actions {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  main,
+  .topbar {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .hero-card,
+  .panel {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .nav-menu {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-input-row {
+    flex-direction: column;
+  }
+
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  body {
+    background: var(--white);
+  }
+
+  .sidebar,
+  .btn,
+  .topbar-badges,
+  .suggested-questions,
+  .chat-input-row {
+    display: none !important;
+  }
+
+  .main-panel {
+    display: block;
+  }
+
+  .page:not(.active) {
+    display: block !important;
+  }
+
+  .panel {
+    box-shadow: none;
+    border: 1px solid #dfe7f1;
+  }
+}
+
+  </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <div class="brand-block">
+          <div class="brand-mark">C</div>
+          <div>
+            <p class="eyebrow">QNX 8.0</p>
+            <h1>Compliance Navigator AI</h1>
+          </div>
+        </div>
+
+        <nav class="nav-menu" aria-label="Application sections">
+          <button class="nav-item active" data-section="dashboard">
+            <span class="nav-icon">⌂</span>
+            <span>Dashboard</span>
+          </button>
+          <button class="nav-item" data-section="environment">
+            <span class="nav-icon">◧</span>
+            <span>Environment Checker</span>
+          </button>
+          <button class="nav-item" data-section="build">
+            <span class="nav-icon">▣</span>
+            <span>Build Analyzer</span>
+          </button>
+          <button class="nav-item" data-section="sbom"><span class="nav-icon">▦</span><span>SBOM Manager</span></button>
+          <button class="nav-item" data-section="compatibility">
+            <span class="nav-icon">✓</span>
+            <span>Compatibility Checker</span>
+          </button>
+          <button class="nav-item" data-section="documentation">
+            <span class="nav-icon">☰</span>
+            <span>Documentation Checker</span>
+          </button>
+          <button class="nav-item" data-section="report">
+            <span class="nav-icon">▤</span>
+            <span>Compliance Report</span>
+          </button>
+          <button class="nav-item" data-section="assistant">
+            <span class="nav-icon">✦</span>
+            <span>AI Assistant</span>
+          </button>
+          <button class="nav-item" data-section="about">
+            <span class="nav-icon">ⓘ</span>
+            <span>About Project</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span class="badge badge-demo">Demo Mode</span>
+          <p>Frontend prototype only. Backend and QNX checks are future work.</p>
+        </div>
+      </aside>
+
+      <div class="main-panel">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Project Overview</p>
+            <h2 id="pageTitle">Dashboard</h2>
+          </div>
+          <div class="topbar-badges">
+            <span class="badge badge-info">QNX 8.0 Focus</span>
+            <span class="badge badge-warning" id="headerStatus">In Progress</span>
+          </div>
+        </header>
+
+        <main>
+          <section class="page active" id="dashboard" data-title="Dashboard">
+            <div class="hero-card">
+              <div>
+                <p class="eyebrow accent">Compliance Navigator AI</p>
+                <h3>QNX 8.0 development readiness overview</h3>
+                <p>
+                  A structured developer-focused workspace for reviewing environment setup,
+                  build inputs, technical compatibility, documentation completeness, and
+                  review-ready findings.
+                </p>
+              </div>
+              <div class="hero-actions">
+                <button class="btn btn-primary" data-action="open-section" data-target="environment">Check Environment</button>
+                <button class="btn btn-secondary" data-action="open-section" data-target="report">Generate Report</button>
+              </div>
+            </div>
+
+            <div class="summary-grid">
+              <article class="summary-card status-warning">
+                <div class="card-header">
+                  <span class="label">Environment Review</span>
+                  <span class="pill pill-warning">In Progress</span>
+                </div>
+                <div class="metric" id="environmentMetric">Not reviewed</div>
+                <p>Enter your actual environment details. Values are not independently detected.</p>
+              </article>
+
+              <article class="summary-card status-good">
+                <div class="card-header">
+                  <span class="label">Build Configuration</span>
+                  <span class="pill pill-neutral">Unverified</span>
+                </div>
+                <div class="metric" id="buildMetric">Not reviewed</div>
+                <p>Submitted fields are stored for review; no QNX build is performed.</p>
+              </article>
+
+              <article class="summary-card status-warning">
+                <div class="card-header">
+                  <span class="label">Compatibility Review</span>
+                  <span class="pill pill-neutral">Unverified</span>
+                </div>
+                <div class="metric" id="compatibilityMetric">Not reviewed</div>
+                <p>Compatibility requires a real QNX toolchain and target-specific validation.</p>
+              </article>
+
+              <article class="summary-card status-neutral">
+                <div class="card-header">
+                  <span class="label">Documentation Review</span>
+                  <span class="pill pill-neutral">Unverified</span>
+                </div>
+                <div class="metric" id="documentationMetric">0%</div>
+                <p>Checklist completion is user-reported and does not verify evidence.</p>
+              </article>
+
+              <article class="summary-card status-neutral large-card">
+                <div class="card-header">
+                  <span class="label">Overall Review Status</span>
+                  <span class="pill pill-neutral">Prototype</span>
+                </div>
+                <div class="metric" id="overallMetric">Prototype only</div>
+                <p>Frontend prototype only; no QNX certification or runtime validation.</p>
+              </article>
+            </div>
+
+            <div class="panel-grid two-col">
+              <section class="panel">
+                <div class="panel-header">
+                  <h3>Recent Activity</h3>
+                  <span class="badge badge-demo">Local session</span>
+                </div>
+                <ul class="activity-list">
+                  <li><span class="dot dot-blue"></span> User-entered environment details are stored locally.</li>
+                  <li><span class="dot dot-cyan"></span> Build and compatibility forms are available for manual review.</li>
+                  <li><span class="dot dot-blue"></span> Documentation checklist tracks user-selected items.</li>
+                  <li><span class="dot dot-cyan"></span> Reports and manual SBOM inventory can be exported.</li>
+                </ul>
+              </section>
+
+              <section class="panel">
+                <div class="panel-header">
+                  <h3>Quick Actions</h3>
+                </div>
+                <div class="quick-actions">
+                  <button class="action-btn" data-action="open-section" data-target="environment">Check Environment</button>
+                  <button class="action-btn" data-action="open-section" data-target="build">Analyze Configuration</button>
+                  <button class="action-btn" data-action="open-section" data-target="sbom">Manage SBOM</button>
+                  <button class="action-btn" data-action="open-section" data-target="compatibility">Review Compatibility</button>
+                  <button class="action-btn" data-action="open-section" data-target="documentation">Check Documentation</button>
+                  <button class="action-btn" data-action="open-section" data-target="report">Generate Report</button>
+                  <button class="action-btn" data-action="open-section" data-target="assistant">Open AI Assistant</button>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel chart-panel">
+              <div class="panel-header"><h3>Verification Scope</h3><span class="badge badge-warning">Not QNX-tested</span></div>
+              <p class="about-copy">The dashboard tracks form completion only. It does not detect a QNX installation, compile source code, inspect a target device, scan dependencies, or certify compliance. A real QNX 8.0 build and runtime test must be completed separately.</p>
+            </section>
+          </section>
+
+          <section class="page" id="environment" data-title="Environment Checker">
+            <div class="panel form-panel">
+              <div class="panel-header">
+                <h3>QNX Environment Checker</h3>
+                <span class="badge badge-demo">Simulated frontend data</span>
+              </div>
+
+              <form id="environmentForm" novalidate>
+                <div class="field-grid">
+                  <label>
+                    <span>QNX version</span>
+                    <input type="text" name="qnxVersion" placeholder="e.g. QNX 8.0" />
+                  </label>
+                  <label>
+                    <span>Development host OS</span>
+                    <input type="text" name="hostOs" placeholder="e.g. Ubuntu 22.04 LTS" />
+                  </label>
+                  <label>
+                    <span>Development tools</span>
+                    <input type="text" name="tools" placeholder="e.g. QNX SDP 8.0, IDE" />
+                  </label>
+                  <label>
+                    <span>Target platform</span>
+                    <input type="text" name="target" placeholder="e.g. ARM v8 target" />
+                  </label>
+                  <label>
+                    <span>Compiler / toolchain</span>
+                    <input type="text" name="toolchain" placeholder="e.g. GCC 12.3" />
+                  </label>
+                  <label>
+                    <span>Environment configuration notes</span>
+                    <textarea name="notes" rows="4" placeholder="Describe setup notes, environment variables, SDK details..."></textarea>
+                  </label>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Submit Environment Review</button>
+                  <button type="button" class="btn btn-secondary clear-form" data-form="environmentForm">Clear</button>
+                </div>
+                <div id="environmentErrors" class="form-errors" aria-live="polite"></div>
+              </form>
+            </div>
+
+            <div class="panel result-panel">
+              <div class="panel-header">
+                <h3>Environment Summary</h3>
+              </div>
+              <div id="environmentSummary" class="summary-box empty">
+                No environment data submitted yet. Fill in the form to review the prototype status.
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="build" data-title="Build Analyzer">
+            <div class="panel form-panel">
+              <div class="panel-header">
+                <h3>Build Configuration Analyzer</h3>
+                <span class="badge badge-demo">Demo review</span>
+              </div>
+
+              <form id="buildForm" novalidate>
+                <div class="field-grid">
+                  <label>
+                    <span>Configuration name</span>
+                    <input type="text" name="configName" placeholder="e.g. QNX app release config" />
+                  </label>
+                  <label>
+                    <span>Project name</span>
+                    <input type="text" name="projectName" placeholder="e.g. Fleet Control System" />
+                  </label>
+                  <label>
+                    <span>Target architecture / platform</span>
+                    <input type="text" name="arch" placeholder="e.g. aarch64-le, QNX target" />
+                  </label>
+                  <label>
+                    <span>Build type</span>
+                    <select name="buildType">
+                      <option value="">Select build type</option>
+                      <option value="Debug">Debug</option>
+                      <option value="Release">Release</option>
+                      <option value="Profile">Profile</option>
+                      <option value="Cross compile">Cross compile</option>
+                    </select>
+                  </label>
+                  <label>
+                    <span>Compiler / toolchain details</span>
+                    <input type="text" name="compiler" placeholder="e.g. qcc, GCC 12.3" />
+                  </label>
+                  <label>
+                    <span>Build options</span>
+                    <input type="text" name="buildOptions" placeholder="e.g. -O2, -DDEBUG, -fPIC" />
+                  </label>
+                  <label class="full-width">
+                    <span>Additional notes</span>
+                    <textarea name="buildNotes" rows="4" placeholder="Add project notes or expected runtime constraints..."></textarea>
+                  </label>
+                </div>
+
+                <div class="file-input-wrap">
+                  <label class="file-input">
+                    <span>Configuration file (future analysis hook)</span>
+                    <input type="file" id="buildFileInput" />
+                  </label>
+                  <small>Prototype only: uploaded files are not parsed by a backend yet.</small>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Review Configuration</button>
+                  <button type="button" class="btn btn-secondary clear-form" data-form="buildForm">Clear</button>
+                </div>
+                <div id="buildErrors" class="form-errors" aria-live="polite"></div>
+              </form>
+            </div>
+
+            <div class="panel result-panel">
+              <div class="panel-header">
+                <h3>Configuration Result</h3>
+              </div>
+              <div id="buildSummary" class="summary-box empty">
+                No configuration submitted yet.
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="sbom" data-title="SBOM Manager">
+            <div class="panel form-panel">
+              <div class="panel-header"><h3>Software Bill of Materials</h3><span class="badge badge-demo">Local prototype</span></div>
+              <p class="about-copy">Record third-party components and export a basic JSON inventory. This is a manual inventory, not an automated dependency scan or verified SPDX/CycloneDX document.</p>
+              <form id="sbomForm">
+                <div class="field-grid">
+                  <label><span>Component name</span><input name="componentName" required placeholder="e.g. OpenSSL" /></label>
+                  <label><span>Version</span><input name="componentVersion" required placeholder="e.g. 3.0.13" /></label>
+                  <label><span>License</span><input name="componentLicense" required placeholder="e.g. Apache-2.0" /></label>
+                  <label><span>Supplier / source</span><input name="componentSupplier" placeholder="e.g. Project website" /></label>
+                  <label class="full-width"><span>Notes</span><textarea name="componentNotes" rows="2" placeholder="Purpose, known vulnerabilities, evidence link..."></textarea></label>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">Add Component</button><button class="btn btn-secondary" type="button" id="exportSbom">Export JSON</button></div>
+                <div id="sbomMessage" class="form-errors" aria-live="polite"></div>
+              </form>
+            </div>
+            <div class="panel result-panel"><div class="panel-header"><h3>Component Inventory</h3><span class="badge badge-demo" id="sbomCount">0 components</span></div>
+              <div class="table-wrap"><table><thead><tr><th>Component</th><th>Version</th><th>License</th><th>Supplier</th><th>Action</th></tr></thead><tbody id="sbomTableBody"><tr><td colspan="5">No components added yet.</td></tr></tbody></table></div>
+            </div>
+          </section>
+
+          <section class="page" id="compatibility" data-title="Compatibility Checker">
+            <div class="panel form-panel">
+              <div class="panel-header">
+                <h3>QNX Compatibility Review</h3>
+                <span class="badge badge-demo">Sample results only</span>
+              </div>
+
+              <form id="compatibilityForm" novalidate>
+                <div class="field-grid">
+                  <label>
+                    <span>QNX version requirement</span>
+                    <input type="text" name="requiredQnx" placeholder="e.g. QNX 8.0" />
+                  </label>
+                  <label>
+                    <span>Target platform</span>
+                    <input type="text" name="requiredTarget" placeholder="e.g. x86/ARM target" />
+                  </label>
+                  <label>
+                    <span>Architecture</span>
+                    <input type="text" name="architecture" placeholder="e.g. aarch64" />
+                  </label>
+                  <label>
+                    <span>Toolchain info</span>
+                    <input type="text" name="toolchainRequired" placeholder="e.g. gcc, qcc" />
+                  </label>
+                  <label>
+                    <span>Required development components</span>
+                    <input type="text" name="components" placeholder="e.g. IDE, SDK, debugger" />
+                  </label>
+                  <label>
+                    <span>Project-specific requirements</span>
+                    <input type="text" name="projectRequirements" placeholder="e.g. messaging support, filesystem constraints" />
+                  </label>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary">Run Compatibility Check</button>
+                  <button type="button" class="btn btn-secondary clear-form" data-form="compatibilityForm">Clear</button>
+                </div>
+                <div id="compatibilityErrors" class="form-errors" aria-live="polite"></div>
+              </form>
+            </div>
+
+            <div class="panel result-panel">
+              <div class="panel-header">
+                <h3>Compatibility Matrix</h3>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Requirement</th>
+                      <th>Provided Information</th>
+                      <th>Review Result</th>
+                      <th>Explanation</th>
+                      <th>Recommended Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="compatibilityTableBody">
+                    <tr>
+                      <td colspan="5">No compatibility input yet.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="documentation" data-title="Documentation Checker">
+            <div class="panel form-panel">
+              <div class="panel-header">
+                <h3>Documentation Checklist</h3>
+                <span class="badge badge-demo">Manual tracking</span>
+              </div>
+
+              <div class="checklist-wrap">
+                <div class="checklist-item">
+                  <label><input type="checkbox" data-doc="Project Overview" /> Project Overview</label>
+                </div>
+                <div class="checklist-item">
+                  <label><input type="checkbox" data-doc="System Requirements" /> System Requirements</label>
+                </div>
+                <div class="checklist-item">
+                  <label><input type="checkbox" data-doc="QNX Environment Details" /> QNX Environment Details</label>
+                </div>
+                <div class="checklist-item">
+                  <label><input type="checkbox" data-doc="Build Configuration" /> Build Configuration</label>
+                </div>
+                <div class="checklist-item">
+                  <label><input type="checkbox" data-doc="Architecture Description" /> Architecture Description</label>
+                </div>
+                <div class="checklist-item">
+                  <label><input type="checkbox" data-doc="Dependencies" /> Dependencies</label>
+                </div>
+                <div class="checklist-item">
+                  <label><input type="checkbox" data-doc="Testing Evidence" /> Testing Evidence</label>
+                </div>
+                <div class="checklist-item">
+                  <label><input type="checkbox" data-doc="Known Limitations" /> Known Limitations</label>
+                </div>
+                <div class="checklist-item">
+                  <label><input type="checkbox" data-doc="Installation Instructions" /> Installation Instructions</label>
+                </div>
+                <div class="checklist-item">
+                  <label><input type="checkbox" data-doc="Build and Run Instructions" /> Build and Run Instructions</label>
+                </div>
+              </div>
+
+              <div class="form-actions compact">
+                <button type="button" id="documentChecklistSummary" class="btn btn-primary">Update Status</button>
+              </div>
+            </div>
+
+            <div class="panel result-panel">
+              <div class="panel-header">
+                <h3>Documentation Summary</h3>
+              </div>
+              <div id="documentationSummary" class="summary-box empty">
+                No documentation status has been updated yet.
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="report" data-title="Compliance Report">
+            <div class="panel report-panel">
+              <div class="panel-header report-header">
+                <h3>Compliance Review Report</h3>
+                <button type="button" class="btn btn-secondary" id="printReport">Print Report</button>
+              </div>
+
+              <div id="reportPreview" class="report-preview">
+                <div class="report-empty">
+                  Complete the review forms to generate a report preview.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="assistant" data-title="AI Assistant">
+            <div class="panel assistant-panel">
+              <div class="panel-header">
+                <h3>Prototype AI Assistant</h3>
+                <span class="badge badge-demo">Demo responses only</span>
+              </div>
+
+              <div class="suggested-questions">
+                <button class="suggestion-chip" data-question="What information is needed for a QNX environment review?">What information is needed for a QNX environment review?</button>
+                <button class="suggestion-chip" data-question="Explain the missing build configuration fields.">Explain the missing build configuration fields.</button>
+                <button class="suggestion-chip" data-question="What does an unverified compatibility item mean?">What does an unverified compatibility item mean?</button>
+                <button class="suggestion-chip" data-question="Which documentation sections are incomplete?">Which documentation sections are incomplete?</button>
+              </div>
+
+              <div id="chatMessages" class="chat-messages" aria-live="polite">
+                <div class="message assistant">
+                  <div class="message-label">Assistant</div>
+                  <p>Prototype assistant ready. I can help explain demo findings, review data entry gaps, and outline future backend integration ideas.</p>
+                </div>
+              </div>
+
+              <div class="chat-input-row">
+                <input id="chatInput" type="text" placeholder="Ask about environment checks, build details, documentation, or warnings..." />
+                <button id="sendChat" class="btn btn-primary" type="button">Send</button>
+                <button id="clearChat" class="btn btn-secondary" type="button">Clear</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="page" id="about" data-title="About Project">
+            <div class="panel about-panel">
+              <div class="panel-header">
+                <h3>About Compliance Navigator AI</h3>
+              </div>
+
+              <div class="about-copy">
+                <p>
+                  Compliance Navigator AI is a developer-facing platform intended to organize
+                  review activities around QNX 8.0 environments, build configuration inputs,
+                  compatibility checks, and documentation readiness.
+                </p>
+                <p>
+                  This Phase 1 build focuses on the frontend prototype only. It demonstrates a
+                  practical user experience, review workflows, and demo data labeling without
+                  pretending that a real QNX environment analysis engine exists yet.
+                </p>
+                <ul>
+                  <li>Frontend-only prototype built in HTML, CSS, and vanilla JavaScript.</li>
+                  <li>Sample review statuses for demonstration purposes.</li>
+                  <li>Future integration path planned for Python analysis and QNX-specific tooling.</li>
+                  <li>All results are explicitly labeled as simulated, user-provided, or unverified.</li>
+                </ul>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script>
+const STORAGE_KEY = 'compliance-navigator-ai-demo-state';
+
+const defaultState = {
+  environment: {
+    qnxVersion: '',
+    hostOs: '',
+    tools: '',
+    target: '',
+    toolchain: '',
+    notes: ''
+  },
+  build: {
+    configName: '',
+    projectName: '',
+    arch: '',
+    buildType: '',
+    compiler: '',
+    buildOptions: '',
+    buildNotes: ''
+  },
+  compatibility: {
+    requiredQnx: '',
+    requiredTarget: '',
+    architecture: '',
+    toolchainRequired: '',
+    components: '',
+    projectRequirements: ''
+  },
+  sbom: [],
+  documentation: {
+    checks: [
+      'Project Overview',
+      'System Requirements',
+      'QNX Environment Details',
+      'Build Configuration',
+      'Architecture Description',
+      'Dependencies',
+      'Testing Evidence',
+      'Known Limitations'
+    ]
+  }
+};
+
+const state = loadState();
+
+const navButtons = document.querySelectorAll('.nav-item');
+const sectionButtons = document.querySelectorAll('[data-action="open-section"]');
+const pageTitle = document.getElementById('pageTitle');
+const headerStatus = document.getElementById('headerStatus');
+
+init();
+
+function init() {
+  bindNavigation();
+  bindFormActions();
+  bindDocumentChecklist();
+  bindAiAssistant();
+  bindSbomManager();
+  loadDemoDataIntoForms();
+  updateDocumentationStatus();
+  renderCompatibilityTable();
+  renderSbom();
+  renderDashboardMetrics();
+  renderReport();
+  setSection('dashboard');
+}
+
+function bindNavigation() {
+  navButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const section = button.dataset.section;
+      setSection(section);
+    });
+  });
+
+  sectionButtons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const target = button.dataset.target;
+      setSection(target);
+    });
+  });
+}
+
+function bindFormActions() {
+  const environmentForm = document.getElementById('environmentForm');
+  const buildForm = document.getElementById('buildForm');
+  const compatibilityForm = document.getElementById('compatibilityForm');
+
+  environmentForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const values = getFormValues(environmentForm);
+    const errors = validateEnvironment(values);
+    if (errors.length) {
+      renderErrors('environmentErrors', errors);
+      return;
+    }
+    renderErrors('environmentErrors', []);
+    state.environment = values;
+    saveState();
+    renderEnvironmentSummary();
+    renderDashboardMetrics();
+    renderReport();
+    setSection('environment');
+  });
+
+  buildForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const values = getFormValues(buildForm);
+    const errors = validateBuild(values);
+    if (errors.length) {
+      renderErrors('buildErrors', errors);
+      return;
+    }
+    renderErrors('buildErrors', []);
+    state.build = values;
+    saveState();
+    renderBuildSummary();
+    renderDashboardMetrics();
+    renderReport();
+    setSection('build');
+  });
+
+  compatibilityForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const values = getFormValues(compatibilityForm);
+    const errors = validateCompatibility(values);
+    if (errors.length) {
+      renderErrors('compatibilityErrors', errors);
+      return;
+    }
+    renderErrors('compatibilityErrors', []);
+    state.compatibility = values;
+    saveState();
+    renderCompatibilityTable();
+    renderDashboardMetrics();
+    renderReport();
+    setSection('compatibility');
+  });
+
+  document.querySelectorAll('.clear-form').forEach((button) => {
+    button.addEventListener('click', () => {
+      const form = document.getElementById(button.dataset.form);
+      form.reset();
+      renderErrors(form.id.replace('Form', 'Errors'), []);
+      if (form.id === 'environmentForm') {
+        state.environment = { ...defaultState.environment };
+        renderEnvironmentSummary();
+      }
+      if (form.id === 'buildForm') {
+        state.build = { ...defaultState.build };
+        renderBuildSummary();
+      }
+      if (form.id === 'compatibilityForm') {
+        state.compatibility = { ...defaultState.compatibility };
+        renderCompatibilityTable();
+      }
+      saveState();
+      renderReport();
+    });
+  });
+}
+
+function bindDocumentChecklist() {
+  const checklistItems = document.querySelectorAll('[data-doc]');
+  checklistItems.forEach((checkbox) => {
+    checkbox.addEventListener('change', () => {
+      state.documentation.checks = [...document.querySelectorAll('[data-doc]:checked')].map((item) => item.dataset.doc);
+      saveState();
+      updateDocumentationStatus();
+      renderDashboardMetrics();
+      renderReport();
+    });
+  });
+
+  document.getElementById('documentChecklistSummary').addEventListener('click', () => {
+    updateDocumentationStatus();
+    renderReport();
+    setSection('documentation');
+  });
+}
+
+function bindAiAssistant() {
+  document.getElementById('sendChat').addEventListener('click', sendAssistantMessage);
+  document.getElementById('clearChat').addEventListener('click', clearAssistantChat);
+  document.getElementById('chatInput').addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      sendAssistantMessage();
+    }
+  });
+
+  document.querySelectorAll('.suggestion-chip').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      const input = document.getElementById('chatInput');
+      input.value = chip.dataset.question;
+      sendAssistantMessage();
+    });
+  });
+}
+
+function setSection(section) {
+  document.querySelectorAll('.page').forEach((page) => {
+    page.classList.toggle('active', page.id === section);
+  });
+
+  document.querySelectorAll('.nav-item').forEach((button) => {
+    button.classList.toggle('active', button.dataset.section === section);
+  });
+
+  const currentPage = document.getElementById(section);
+  const title = currentPage?.dataset.title || 'Dashboard';
+  pageTitle.textContent = title;
+
+  renderDashboardMetrics();
+  const status = getOverallStatusLabel();
+  headerStatus.textContent = status;
+  headerStatus.className = 'badge ' + getStatusPillClass(status);
+}
+
+function getOverallStatusLabel() {
+  const count = ['qnxVersion','hostOs','tools','target','toolchain'].filter((key) => String(state.environment?.[key] || '').trim()).length;
+  return count ? 'In Progress' : 'Not Started';
+}
+
+function getStatusPillClass(status) {
+  const map = {
+    'Passed': 'badge-info',
+    'Warning': 'badge-warning',
+    'In Progress': 'badge-demo',
+    'Not Started': 'badge-demo',
+    'Unverified': 'badge-demo',
+    'Failed': 'badge-warning'
+  };
+  return map[status] || 'badge-demo';
+}
+
+function bindSbomManager() {
+  const form = document.getElementById('sbomForm');
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const data = getFormValues(form);
+    if (!data.componentName || !data.componentVersion || !data.componentLicense) {
+      renderErrors('sbomMessage', ['Component name, version, and license are required.']);
+      return;
+    }
+    state.sbom = state.sbom || [];
+    state.sbom.push({ ...data, id: `${Date.now()}-${Math.random().toString(16).slice(2)}` });
+    saveState();
+    form.reset();
+    renderErrors('sbomMessage', ['Component added to the local inventory.']);
+    renderSbom();
+    renderReport();
+  });
+  document.getElementById('exportSbom').addEventListener('click', () => {
+    const payload = { bomFormat: 'Manual inventory (not standards-certified)', specVersion: '1.0', components: (state.sbom || []).map(({id, ...item}) => item) };
+    downloadText('compliance-navigator-sbom.json', JSON.stringify(payload, null, 2), 'application/json');
+  });
+  document.getElementById('sbomTableBody').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-remove-sbom]');
+    if (!button) return;
+    state.sbom = (state.sbom || []).filter((item) => item.id !== button.dataset.removeSbom);
+    saveState(); renderSbom(); renderReport();
+  });
+}
+
+function renderSbom() {
+  const items = state.sbom || [];
+  const body = document.getElementById('sbomTableBody');
+  document.getElementById('sbomCount').textContent = `${items.length} component${items.length === 1 ? '' : 's'}`;
+  if (!items.length) {
+    body.innerHTML = '<tr><td colspan="5">No components added yet.</td></tr>';
+    return;
+  }
+  body.innerHTML = items.map((item) => `<tr><td>${escapeHtml(item.componentName)}</td><td>${escapeHtml(item.componentVersion)}</td><td>${escapeHtml(item.componentLicense)}</td><td>${escapeHtml(item.componentSupplier || 'Not provided')}</td><td><button class="btn btn-secondary" type="button" data-remove-sbom="${escapeHtml(item.id)}">Remove</button></td></tr>`).join('');
+}
+
+function downloadText(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = filename; link.click();
+  URL.revokeObjectURL(url);
+}
+
+function renderDashboardMetrics() {
+  const env = state.environment || {};
+  const build = state.build || {};
+  const comp = state.compatibility || {};
+  const docs = document.querySelectorAll('[data-doc]');
+  const docsDone = [...docs].filter((item) => item.checked).length;
+  const docsPct = docs.length ? Math.round(docsDone / docs.length * 100) : 0;
+  const filled = (obj, keys) => keys.filter((key) => String(obj[key] || '').trim()).length;
+  const envCount = filled(env, ['qnxVersion','hostOs','tools','target','toolchain']);
+  const buildCount = filled(build, ['configName','projectName','arch','buildType','compiler']);
+  const compCount = filled(comp, ['requiredQnx','requiredTarget','architecture','toolchainRequired','components']);
+  document.getElementById('environmentMetric').textContent = `${envCount}/5 fields`;
+  document.getElementById('buildMetric').textContent = `${buildCount}/5 fields`;
+  document.getElementById('compatibilityMetric').textContent = `${compCount}/5 fields`;
+  document.getElementById('documentationMetric').textContent = `${docsPct}%`;
+  document.getElementById('overallMetric').textContent = 'Unverified';
+}
+
+function renderErrors(containerId, messages) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = '';
+  messages.forEach((message) => {
+    const node = document.createElement('div');
+    node.className = 'error-message';
+    node.textContent = message;
+    container.appendChild(node);
+  });
+}
+
+function getFormValues(form) {
+  const data = {};
+  const fields = new FormData(form);
+  fields.forEach((value, key) => {
+    data[key] = value.toString().trim();
+  });
+  return data;
+}
+
+function validateEnvironment(values) {
+  const errors = [];
+  const required = ['qnxVersion', 'hostOs', 'tools', 'target', 'toolchain'];
+  required.forEach((field) => {
+    if (!values[field]) {
+      errors.push(`Please complete the ${field.replace(/([A-Z])/g, ' $1').toLowerCase()} field.`);
+    }
+  });
+  return errors;
+}
+
+function validateBuild(values) {
+  const errors = [];
+  const required = ['configName', 'projectName', 'arch', 'buildType', 'compiler'];
+  required.forEach((field) => {
+    if (!values[field]) {
+      errors.push(`Please provide ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}.`);
+    }
+  });
+  return errors;
+}
+
+function validateCompatibility(values) {
+  const errors = [];
+  const required = ['requiredQnx', 'requiredTarget', 'architecture', 'toolchainRequired', 'components'];
+  required.forEach((field) => {
+    if (!values[field]) {
+      errors.push(`Please fill in ${field.replace(/([A-Z])/g, ' $1').toLowerCase()}.`);
+    }
+  });
+  return errors;
+}
+
+function renderEnvironmentSummary() {
+  const summary = document.getElementById('environmentSummary');
+  const data = state.environment;
+  const hasContent = Object.values(data).some((value) => String(value).trim());
+
+  if (!hasContent) {
+    summary.classList.add('empty');
+    summary.textContent = 'No environment data submitted yet. Fill in the form to review the prototype status.';
+    return;
+  }
+
+  summary.classList.remove('empty');
+  summary.innerHTML = `
+    <p><strong>Environment review status:</strong> <span class="badge badge-demo">Simulated</span></p>
+    <ul>
+      <li><strong>QNX version:</strong> ${escapeHtml(data.qnxVersion || 'Not provided')}</li>
+      <li><strong>Development host OS:</strong> ${escapeHtml(data.hostOs || 'Not provided')}</li>
+      <li><strong>Tools:</strong> ${escapeHtml(data.tools || 'Not provided')}</li>
+      <li><strong>Target platform:</strong> ${escapeHtml(data.target || 'Not provided')}</li>
+      <li><strong>Toolchain:</strong> ${escapeHtml(data.toolchain || 'Not provided')}</li>
+      <li><strong>Notes:</strong> ${escapeHtml(data.notes || 'No notes provided')}</li>
+    </ul>
+    <p><strong>Review result:</strong> In progress. Missing information should be manually confirmed before treating the setup as complete.</p>
+  `;
+}
+
+function renderBuildSummary() {
+  const summary = document.getElementById('buildSummary');
+  const data = state.build;
+  const hasContent = Object.values(data).some((value) => String(value).trim());
+
+  if (!hasContent) {
+    summary.classList.add('empty');
+    summary.textContent = 'No configuration submitted yet.';
+    return;
+  }
+
+  summary.classList.remove('empty');
+  summary.innerHTML = `
+    <p><strong>Configuration review:</strong> <span class="badge badge-demo">Demo result</span></p>
+    <ul>
+      <li><strong>Name:</strong> ${escapeHtml(data.configName || 'Not provided')}</li>
+      <li><strong>Project:</strong> ${escapeHtml(data.projectName || 'Not provided')}</li>
+      <li><strong>Target:</strong> ${escapeHtml(data.arch || 'Not provided')}</li>
+      <li><strong>Build type:</strong> ${escapeHtml(data.buildType || 'Not provided')}</li>
+      <li><strong>Compiler:</strong> ${escapeHtml(data.compiler || 'Not provided')}</li>
+      <li><strong>Options:</strong> ${escapeHtml(data.buildOptions || 'Not provided')}</li>
+      <li><strong>Notes:</strong> ${escapeHtml(data.buildNotes || 'No notes provided')}</li>
+    </ul>
+    <p><strong>Result:</strong> Information is present and structure is acceptable for a demo review. Any missing field still requires manual verification.</p>
+  `;
+}
+
+function renderCompatibilityTable() {
+  const tableBody = document.getElementById('compatibilityTableBody');
+  const values = state.compatibility;
+  const hasContent = Object.values(values).some((value) => String(value).trim());
+
+  if (!hasContent) {
+    tableBody.innerHTML = '<tr><td colspan="5">No compatibility input yet.</td></tr>';
+    return;
+  }
+
+  const rows = [
+    {
+      requirement: 'QNX version requirement',
+      provided: values.requiredQnx || 'Missing information',
+      status: 'Unverified',
+      explanation: 'Input is recorded only; no QNX compatibility engine has checked this value.',
+      action: 'Confirm against actual toolchain documentation.'
+    },
+    {
+      requirement: 'Target platform',
+      provided: values.requiredTarget || 'Missing information',
+      status: 'Unverified',
+      explanation: 'The target description may need a more detailed architecture check.',
+      action: 'Validate target constraints before release.'
+    },
+    {
+      requirement: 'Architecture information',
+      provided: values.architecture || 'Missing information',
+      status: 'Unverified',
+      explanation: 'Architecture is user-entered and requires validation against the actual target.',
+      action: 'Document the exact hardware profile.'
+    },
+    {
+      requirement: 'Toolchain information',
+      provided: values.toolchainRequired || 'Missing information',
+      status: 'Unverified',
+      explanation: 'The final toolchain details need validation from project records.',
+      action: 'Add exact compiler, SDK, and environment notes.'
+    },
+    {
+      requirement: 'Development components',
+      provided: values.components || 'Missing information',
+      status: 'Unverified',
+      explanation: 'The required component list is present but still requires project-specific verification.',
+      action: 'Review dependencies and support package commitments.'
+    }
+  ];
+
+  tableBody.innerHTML = rows
+    .map((row) => {
+      const className = row.status === 'Compatible' ? 'compatible' : row.status === 'Potential Conflict' || row.status === 'Unverified' ? 'pending' : 'missing';
+      return `
+        <tr>
+          <td>${escapeHtml(row.requirement)}</td>
+          <td>${escapeHtml(row.provided)}</td>
+          <td class="${className}">${escapeHtml(row.status)}</td>
+          <td>${escapeHtml(row.explanation)}</td>
+          <td>${escapeHtml(row.action)}</td>
+        </tr>
+      `;
+    })
+    .join('');
+}
+
+function updateDocumentationStatus() {
+  const checklist = document.querySelectorAll('[data-doc]');
+  const checked = [...checklist].filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.dataset.doc);
+
+  const total = checklist.length;
+  const complete = checked.length;
+  const percent = total ? Math.round((complete / total) * 100) : 0;
+
+  const summary = document.getElementById('documentationSummary');
+  const missing = [...checklist]
+    .filter((checkbox) => !checkbox.checked)
+    .map((checkbox) => checkbox.dataset.doc);
+
+  let statusText = 'Documentation completeness is currently <strong>' + percent + '%</strong> complete.';
+  if (missing.length === 0) {
+    statusText = 'Checklist complete. This reflects user completion, not independent verification.';
+  }
+
+  summary.classList.remove('empty');
+  summary.innerHTML = `
+    <p>${statusText}</p>
+    <p><strong>Completed sections:</strong> ${complete} of ${total}</p>
+    <p><strong>Missing sections:</strong> ${missing.length ? missing.join(', ') : 'None'}</p>
+    <p><strong>Recommended next actions:</strong> Add evidence, confirm installation steps, and record implementation limitations.</p>
+  `;
+}
+
+function loadDemoDataIntoForms() {
+  const environmentForm = document.getElementById('environmentForm');
+  const buildForm = document.getElementById('buildForm');
+  const compatibilityForm = document.getElementById('compatibilityForm');
+
+  populateForm(environmentForm, state.environment);
+  populateForm(buildForm, state.build);
+  populateForm(compatibilityForm, state.compatibility);
+  document.querySelectorAll('[data-doc]').forEach((checkbox) => {
+    checkbox.checked = (state.documentation.checks || []).includes(checkbox.dataset.doc);
+  });
+  renderEnvironmentSummary();
+  renderBuildSummary();
+  renderCompatibilityTable();
+  updateDocumentationStatus();
+}
+
+function populateForm(form, data) {
+  Object.entries(data).forEach(([key, value]) => {
+    const field = form.elements.namedItem(key);
+    if (!field) return;
+    if (field instanceof RadioNodeList) {
+      field.value = value;
+      return;
+    }
+    field.value = value;
+  });
+}
+
+function renderReport() {
+  const preview = document.getElementById('reportPreview');
+  const environment = state.environment;
+  const build = state.build;
+  const compatibility = state.compatibility;
+  const date = new Date().toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+
+  const docChecklist = [...document.querySelectorAll('[data-doc]')]
+    .filter((checkbox) => checkbox.checked)
+    .map((checkbox) => checkbox.dataset.doc);
+
+  preview.innerHTML = `
+    <div class="report-section">
+      <h4>1. Project Information</h4>
+      <div class="report-grid">
+        <div class="report-row"><span>Project name</span><strong>Compliance Navigator AI</strong></div>
+        <div class="report-row"><span>Review date</span><strong>${escapeHtml(date)}</strong></div>
+        <div class="report-row"><span>Focus</span><strong>QNX 8.0 development readiness</strong></div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>2. Review Overview</h4>
+      <div class="report-grid">
+        <div class="report-row"><span>Environment review</span><strong>In Progress</strong></div>
+        <div class="report-row"><span>Build configuration</span><strong>Unverified</strong></div>
+        <div class="report-row"><span>Compatibility review</span><strong>Unverified</strong></div>
+        <div class="report-row"><span>Documentation review</span><strong>Unverified</strong></div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>3. Environment Review</h4>
+      <div class="report-grid">
+        <div class="report-row"><span>QNX version</span><strong>${escapeHtml(environment.qnxVersion || 'Missing')}</strong></div>
+        <div class="report-row"><span>Host OS</span><strong>${escapeHtml(environment.hostOs || 'Missing')}</strong></div>
+        <div class="report-row"><span>Tools</span><strong>${escapeHtml(environment.tools || 'Missing')}</strong></div>
+        <div class="report-row"><span>Toolchain</span><strong>${escapeHtml(environment.toolchain || 'Missing')}</strong></div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>4. Build Configuration Review</h4>
+      <div class="report-grid">
+        <div class="report-row"><span>Configuration name</span><strong>${escapeHtml(build.configName || 'Missing')}</strong></div>
+        <div class="report-row"><span>Project</span><strong>${escapeHtml(build.projectName || 'Missing')}</strong></div>
+        <div class="report-row"><span>Build type</span><strong>${escapeHtml(build.buildType || 'Missing')}</strong></div>
+        <div class="report-row"><span>Compiler</span><strong>${escapeHtml(build.compiler || 'Missing')}</strong></div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>5. Compatibility Review</h4>
+      <div class="report-grid">
+        <div class="report-row"><span>Required QNX</span><strong>${escapeHtml(compatibility.requiredQnx || 'Missing')}</strong></div>
+        <div class="report-row"><span>Target</span><strong>${escapeHtml(compatibility.requiredTarget || 'Missing')}</strong></div>
+        <div class="report-row"><span>Architecture</span><strong>${escapeHtml(compatibility.architecture || 'Missing')}</strong></div>
+        <div class="report-row"><span>Component list</span><strong>${escapeHtml(compatibility.components || 'Missing')}</strong></div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>6. Documentation Review</h4>
+      <div class="report-grid">
+        <div class="report-row"><span>Checklist complete</span><strong>${escapeHtml(docChecklist.length)} / 10</strong></div>
+        <div class="report-row"><span>Documented sections</span><strong>${escapeHtml(docChecklist.join(', ') || 'No sections marked complete')}</strong></div>
+      </div>
+    </div>
+
+    <div class="report-section">
+      <h4>7. Software Inventory</h4>
+      <p>${(state.sbom || []).length} manually recorded component(s). This inventory has not been scanned or independently verified.</p>
+    </div>
+    <div class="report-section">
+      <h4>8. Findings</h4>
+      <p>The application records user-entered review information. No QNX build, runtime test, or automated compliance determination is performed by this frontend.</p>
+    </div>
+
+    <div class="report-section">
+      <h4>9. Warnings</h4>
+      <p>All compatibility items remain unverified until checked against the applicable QNX 8.0 documentation, toolchain, and target hardware.</p>
+    </div>
+
+    <div class="report-section">
+      <h4>10. Unverified Items</h4>
+      <p>Real QNX 8.0 build/run validation, backend integration, automated dependency scanning, and C/QNX testing have not been implemented in this frontend prototype.</p>
+    </div>
+
+    <div class="report-section">
+      <h4>11. Recommendations</h4>
+      <p>Confirm environment values, validate build assumptions, complete the documentation checklist, and keep this prototype separate from any official compliance claim.</p>
+    </div>
+
+    <div class="report-section">
+      <h4>12. Limitations and Review Scope</h4>
+      <p>This report is presentation-layer only. It demonstrates frontend behavior and demo review logic. It does not claim proof of compliance, QNX runtime verification, or backend analysis.</p>
+    </div>
+  `;
+}
+
+function sendAssistantMessage() {
+  const input = document.getElementById('chatInput');
+  const value = input.value.trim();
+  if (!value) return;
+
+  const messages = document.getElementById('chatMessages');
+
+  const userMessage = document.createElement('div');
+  userMessage.className = 'message user';
+  userMessage.innerHTML = `<div class="message-label">User</div><p>${escapeHtml(value)}</p>`;
+  messages.appendChild(userMessage);
+
+  const response = generateAssistantReply(value);
+  const assistantMessage = document.createElement('div');
+  assistantMessage.className = 'message assistant';
+  assistantMessage.innerHTML = `<div class="message-label">Assistant</div><p>${response}</p>`;
+  messages.appendChild(assistantMessage);
+
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+}
+
+function clearAssistantChat() {
+  const messages = document.getElementById('chatMessages');
+  messages.innerHTML = `
+    <div class="message assistant">
+      <div class="message-label">Assistant</div>
+      <p>Prototype assistant ready. I can help explain demo findings, review data entry gaps, and outline future backend integration ideas.</p>
+    </div>
+  `;
+}
+
+function generateAssistantReply(question) {
+  const normalized = question.toLowerCase();
+
+  if (normalized.includes('environment')) {
+    return 'For a QNX environment review, you should capture the QNX version, host operating system, toolchain, target platform, and any setup notes. In this prototype, missing values are flagged instead of treated as valid technical evidence.';
+  }
+
+  if (normalized.includes('build') || normalized.includes('configuration')) {
+    return 'The build configuration should include the project name, build type, target architecture, compiler details, and relevant build options. Empty or incomplete fields are highlighted as missing information, not as successful checks.';
+  }
+
+  if (normalized.includes('compatibility') || normalized.includes('unverified')) {
+    return 'An unverified compatibility item means the prototype has not validated it against a real QNX rule set or backend analysis engine. It should be reviewed manually and treated as a caution, not a confirmed match.';
+  }
+
+  if (normalized.includes('documentation')) {
+    return 'Documentation completeness is tracked by marking sections as complete or incomplete. The checklist shows the current completion level, missing sections, and recommended next actions, while clearly distinguishing user completion from independent verification.';
+  }
+
+  if (normalized.includes('warning')) {
+    return 'Warnings in the report are sample findings for the demo experience. They indicate areas that likely need manual review, such as target compatibility or incomplete documentation, and should not be confused with official compliance outcomes.';
+  }
+
+  return 'This prototype assistant is intentionally limited to demo guidance. It explains how the frontend tracks inputs, missing values, and review expectations, while clearly separating sample results from future backend and QNX validation work.';
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.warn('Local save unavailable in this browser session.', error);
+  }
+}
+
+function loadState() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+
+  try {
+    const parsed = JSON.parse(raw);
+    return {
+      environment: { ...defaultState.environment, ...parsed.environment },
+      build: { ...defaultState.build, ...parsed.build },
+      compatibility: { ...defaultState.compatibility, ...parsed.compatibility },
+      documentation: { ...defaultState.documentation, ...parsed.documentation },
+      sbom: Array.isArray(parsed.sbom) ? parsed.sbom : []
+    };
+  } catch (error) {
+    return JSON.parse(JSON.stringify(defaultState));
+  }
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+document.getElementById('printReport').addEventListener('click', () => {
+  window.print();
+});
+
+  </script>
+  </body>
+</html>
